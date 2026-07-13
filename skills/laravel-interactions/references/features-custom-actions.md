@@ -83,6 +83,6 @@ Available events are `InteractionCreated`, `InteractionUpdated`, and `Interactio
 <!--
 Source references:
 - README.md
-- src/Concerns/Interacts.php
+- src/Concerns/Actor/HasInteractions.php
 - src/Events/InteractionCreated.php
 -->

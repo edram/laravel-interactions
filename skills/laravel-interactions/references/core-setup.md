@@ -62,6 +62,34 @@ class Team extends Model
 
 Use both traits when the same model can initiate and receive actions, as with User-to-User follows.
 
+For a smaller model API, add the Actor and Target core concerns followed by only the semantic concerns the model needs:
+
+```php
+use Edram\LaravelInteractions\Concerns\Actor\Follows;
+use Edram\LaravelInteractions\Concerns\Actor\HasInteractions;
+use Edram\LaravelInteractions\Concerns\Actor\Likes;
+use Edram\LaravelInteractions\Concerns\Target\HasFollowers;
+use Edram\LaravelInteractions\Concerns\Target\HasLikers;
+use Edram\LaravelInteractions\Concerns\Target\ReceivesInteractions;
+
+class User extends Authenticatable
+{
+    use HasInteractions;
+    use Follows;
+    use Likes;
+    use ReceivesInteractions;
+    use HasFollowers;
+}
+
+class Post extends Model
+{
+    use ReceivesInteractions;
+    use HasLikers;
+}
+```
+
+Actor semantic concerns (`Likes`, `Favorites`, `Subscribes`, `Follows`, `Votes`) require `HasInteractions`. Target semantic concerns (`HasLikers`, `HasFavoriters`, `HasSubscribers`, `HasFollowers`, `HasVoters`) require `ReceivesInteractions`. Do not combine these granular concerns with the all-in-one concern from the same side.
+
 ## Key Points
 
 - Publish/configure the key type before the first migration; changing it later requires an application data migration.

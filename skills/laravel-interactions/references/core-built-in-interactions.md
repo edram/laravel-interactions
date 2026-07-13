@@ -82,6 +82,6 @@ $posts = Post::with('likers')->withCount('likers')->get();
 <!--
 Source references:
 - README.md
-- src/Concerns/Interacts.php
-- src/Concerns/Interactable.php
+- src/Concerns/Actor/
+- src/Concerns/Target/
 -->
