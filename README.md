@@ -23,7 +23,7 @@ php artisan vendor:publish --tag="laravel-interactions-migrations"
 php artisan migrate
 ```
 
-Set the default actor model used by relations such as `likers()` and `followers()`:
+Set the default actor model used by relations such as `likers()`, `followers()`, `subscribers()`, and `voters()`:
 
 ```php
 // config/laravel-interactions.php
@@ -58,6 +58,68 @@ class Comment extends Model
 ```
 
 Both sides are polymorphic. A User, Team, or any other Eloquent model using `Interacts` can act on any model using `Interactable`.
+
+For a smaller model API, combine the core concerns with only the semantic concerns the model needs:
+
+```php
+use Edram\LaravelInteractions\Concerns\Actor\Follows;
+use Edram\LaravelInteractions\Concerns\Actor\HasInteractions;
+use Edram\LaravelInteractions\Concerns\Actor\Likes;
+use Edram\LaravelInteractions\Concerns\Target\HasFollowers;
+use Edram\LaravelInteractions\Concerns\Target\HasLikers;
+use Edram\LaravelInteractions\Concerns\Target\ReceivesInteractions;
+
+class User extends Authenticatable
+{
+    use HasInteractions;
+    use Follows;
+    use Likes;
+    use ReceivesInteractions;
+    use HasFollowers;
+}
+
+class Post extends Model
+{
+    use ReceivesInteractions;
+    use HasLikers;
+}
+```
+
+Actor semantic concerns require `HasInteractions`. Target semantic concerns require `ReceivesInteractions`. `Interacts` and `Interactable` remain the convenient all-in-one alternatives.
+
+## Actor models
+
+Any Eloquent model using `Interacts`, or `HasInteractions` with selected Actor concerns, can initiate interactions. `default_actor` is not an allowlist; it only chooses the related model when a target-side relation omits its Actor class.
+
+```php
+class Team extends Model
+{
+    use Interactable;
+    use Interacts;
+}
+
+$user->like($post);
+$team->like($post);
+
+$post->likers()->get();            // User from default_actor
+$post->likers(Team::class)->get(); // Team
+
+$user->follow($team);
+$team->followers()->get();         // User from default_actor
+$team->followers(Team::class)->get();
+```
+
+A direct Eloquent relation returns one Actor model type. Query interaction records and eager load the polymorphic `actor` relation when all types are required:
+
+```php
+$likes = $post->receivedInteractions('like')
+    ->with('actor')
+    ->get();
+
+$actors = $likes->pluck('actor')->filter();
+```
+
+When no Actor class is passed, the package resolves `default_actor` and then falls back to `auth.providers.users.model`. Pass the class explicitly to override either default.
 
 ## Built-in interactions
 
